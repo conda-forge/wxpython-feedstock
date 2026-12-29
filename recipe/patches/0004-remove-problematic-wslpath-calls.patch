@@ -1,0 +1,38 @@
+From 60505516a463a414bbb5101e1c4031b47fd86657 Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Tue, 22 Dec 2026 09:37:42 +1030
+Subject: [PATCH 4/6] remove-problematic-wslpath-calls
+
+---
+ build_wxpy.py | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/build_wxpy.py b/build_wxpy.py
+index e13f3a22..1c1b38c1 100755
+--- a/build_wxpy.py
++++ b/build_wxpy.py
+@@ -949,10 +949,6 @@ def dos2bashPath(path):
+     if cygpath:
+         path = runcmd('"{}" -u "{}"'.format(cygpath, path), getOutput=True, echoCmd=False)
+         return path
+-    elif wsl:
+-        # Are we using Windows System for Linux? (untested)
+-        path = runcmd('"{}" wslpath -a -u "{}"'.format(wsl, path), getOutput=True, echoCmd=False)
+-        return path
+     else:
+         # Otherwise, do a simple translate and hope for the best?
+         # c:/foo --> /c/foo
+@@ -975,10 +971,6 @@ def bash2dosPath(path):
+     if cygpath:
+         path = runcmd('"{}" -w "{}"'.format(cygpath, path), getOutput=True, echoCmd=False)
+         return path
+-    elif wsl:
+-        # Are we using Windows System for Linux? (untested)
+-        path = runcmd('"{}" wslpath -a -w "{}"'.format(wsl, path), getOutput=True, echoCmd=False)
+-        return path
+     else:
+         # Otherwise, do a simple translate and hope for the best?
+         # /c/foo --> c:/foo
+-- 
+2.54.0
+

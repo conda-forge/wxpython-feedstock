@@ -1,8 +1,17 @@
+From 695672d6017eebb39806430bab67c3110bb1ea1a Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Wed, 16 Dec 2026 08:45:25 +1030
+Subject: [PATCH 3/6] macos no builtin 3rdparty
+
+---
+ buildtools/build_wxwidgets.py | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
 diff --git a/buildtools/build_wxwidgets.py b/buildtools/build_wxwidgets.py
-index 11dbf913..037784f4 100644
+index 8814a85b..f54fbe98 100644
 --- a/buildtools/build_wxwidgets.py
 +++ b/buildtools/build_wxwidgets.py
-@@ -316,11 +316,11 @@ def main(wxDir, args):
+@@ -251,11 +251,11 @@ def main(wxDir, args):
              print("Universal Capable: {}".format(universalCapable))
              print("Architectures:     {}".format(arch))
  
@@ -18,4 +27,7 @@ index 11dbf913..037784f4 100644
 +            wxpy_configure_opts.append("--with-regex=sys")
  
  
-         if not options.mac_framework:
+         if installDir and not prefixDir:
+-- 
+2.54.0
+

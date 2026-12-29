@@ -1,8 +1,17 @@
+From ed749eae073ef8926bb207d01718b96bd8e4dbfb Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Wed, 16 Dec 2026 08:42:48 +1030
+Subject: [PATCH 1/6] allow cross compilation
+
+---
+ wscript | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
 diff --git a/wscript b/wscript
-index 6da5e7de..6599ee45 100644
+index 1c04f612..2df07e8d 100644
 --- a/wscript
 +++ b/wscript
-@@ -87,6 +87,31 @@ def configure(conf):
+@@ -89,6 +89,31 @@ def configure(conf):
      if conf.options.python:
          conf.env.PYTHON = conf.options.python
      conf.load('python')
@@ -34,3 +43,6 @@ index 6da5e7de..6599ee45 100644
      conf.check_python_version(minver=(3,7,0))
      conf.check_python_headers(features='pyext')
  
+-- 
+2.54.0
+

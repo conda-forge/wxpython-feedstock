@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 declare -a BUILD_FLAGS
 
 if [[ $(uname) == Darwin ]]; then
@@ -21,4 +23,7 @@ BUILD_FLAGS+=(--no_magic)
 BUILD_FLAGS+=(--use_syswx)
 BUILD_FLAGS+=(--dump_waf_log)
 
-${PYTHON} build.py build_py install_py "${BUILD_FLAGS[@]}"
+export DOXYGEN=${BUILD_PREFIX}/bin/doxygen
+
+${PYTHON} build_wxpy.py dox etg sip         "${BUILD_FLAGS[@]}"
+${PYTHON} build_wxpy.py build_py install_py "${BUILD_FLAGS[@]}"

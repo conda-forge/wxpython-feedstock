@@ -1,0 +1,29 @@
+From 6e750ad4ecbab857d68b3a7d7167786b6557f5ff Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Wed, 16 Dec 2026 08:43:20 +1030
+Subject: [PATCH 2/6] enable use of no_magic and use_syswx on windows
+
+---
+ build_wxpy.py | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/build_wxpy.py b/build_wxpy.py
+index 6ac777e6..e13f3a22 100755
+--- a/build_wxpy.py
++++ b/build_wxpy.py
+@@ -502,11 +502,7 @@ def parseArgs(args):
+     parser = makeOptionParser()
+     options, args = parser.parse_args(args)
+ 
+-    if isWindows:
+-        # We always use magic on Windows
+-        options.no_magic = False
+-        options.use_syswx = False
+-    elif options.use_syswx:
++    if options.use_syswx:
+         # Turn off magic if using the system wx
+         options.no_magic = True
+ 
+-- 
+2.54.0
+

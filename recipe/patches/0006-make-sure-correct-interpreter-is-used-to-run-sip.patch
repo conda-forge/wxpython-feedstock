@@ -1,0 +1,73 @@
+From 000261692967bd894193d60597ff7a158778de29 Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Tue, 22 Dec 2026 10:32:17 +1030
+Subject: [PATCH 6/6] make sure correct interpreter is used to run sip
+
+---
+ build_wxpy.py | 36 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/build_wxpy.py b/build_wxpy.py
+index 1c1b38c1..2e4eea4e 100755
+--- a/build_wxpy.py
++++ b/build_wxpy.py
+@@ -1451,6 +1451,36 @@ def _sipModuleNeedsBuild(cfg, src_name):
+     return newer_group(sipFiles, sbf) or not os.path.exists(pycode)
+ 
+ 
++# When a prefix path is too long, micromamba uses
++# "#!/usr/bin/env python" as the shebang for python
++# entry points. When sip is installed in the host
++# env, this causes it to be run with the wrong
++# interpreter (from the build env).
++def _sipCmd(cmd):
++
++    # binary on windows
++    if isWindows:
++        return cmd
++
++    builddir = Path(os.path.dirname(os.environ['BUILD_PREFIX']))
++    hostdir  = Path(os.path.dirname(os.environ['PREFIX']))
++    hostpy   = os.environ['PYTHON']
++
++    # find build env python
++    buildpy = opj(builddir, 'bin', 'python')
++    if not os.path.exists(buildpy):
++        buildpy = None
++
++    abscmd = Path(shutil.which(cmd))
++
++    if (buildpy is not None) and (builddir in abscmd.parents):
++        return f'{buildpy} {abscmd}'
++    elif hostdir in abscmd.parents:
++        return f'{hostpy} {abscmd}'
++    else:
++        return cmd
++
++
+ def _buildSipModule(cfg, options, src_name):
+     """Run sip-build for one top-level module and copy changed output into cfg.SIPOUT.
+ 
+@@ -1502,7 +1532,8 @@ def _buildSipModule(cfg, options, src_name):
+     )
+     Path(tmpdir, 'pyproject.toml').write_text(pyproject_toml)
+ 
+-    cmd = 'sip-build --no-compile'
++    cmd = _sipCmd('sip-build')
++    cmd = f'{cmd} --no-compile'
+     runcmd(cmd, cwd=tmpdir)
+ 
+     # Write out a sip build file (no longer done by sip itself)
+@@ -1595,7 +1626,8 @@ def cmd_sip(options, args):
+     # Generate sip module code
+     deleteIfExists(cfg.SIPINC)
+     with tempfile.TemporaryDirectory() as tmpdir:
+-        cmd = 'sip-module --sdist --abi-version {} --target-dir {} wx.siplib'.format(cfg.SIP_ABI, tmpdir)
++        cmd = _sipCmd('sip-module')
++        cmd = f'{cmd} --sdist --abi-version {cfg.SIP_ABI} --target-dir {tmpdir} wx.siplib'
+         runcmd(cmd)
+         tf_name = min(glob.glob(tmpdir + '/*.tar*'))
+         tf_dir = os.path.splitext(os.path.splitext(tf_name)[0])[0]
+-- 
+2.54.0
+

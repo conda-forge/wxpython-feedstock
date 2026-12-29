@@ -1,0 +1,43 @@
+From 778271967fce1d2c6a011ce2292cdd570b3aea75 Mon Sep 17 00:00:00 2001
+From: Paul McCarthy <pauldmccarthy@gmail.com>
+Date: Tue, 22 Dec 2026 09:37:54 +1030
+Subject: [PATCH 5/6] fix-building-with-doxygen-newer-than-1.9.1
+
+---
+ etgtools/extractors.py    | 4 ++++
+ etgtools/sip_generator.py | 4 +++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/etgtools/extractors.py b/etgtools/extractors.py
+index 9a8b5580..ce95528c 100644
+--- a/etgtools/extractors.py
++++ b/etgtools/extractors.py
+@@ -221,6 +221,10 @@ class VariableDef(BaseDef):
+     def extract(self, element):
+         super(VariableDef, self).extract(element)
+         self.type = flattenNode(element.find('type'))
++        # Doxygen newer than 1.9.1 drops constexpr from the type and only
++        # reports it as an attribute.
++        if element.get('constexpr') == 'yes' and not re.search(r'\bconstexpr\b', self.type):
++            self.type = 'constexpr ' + self.type
+         self.definition = element.find('definition').text
+         self.argsString = element.find('argsstring').text
+ 
+diff --git a/etgtools/sip_generator.py b/etgtools/sip_generator.py
+index e2f07e22..27f6dc74 100644
+--- a/etgtools/sip_generator.py
++++ b/etgtools/sip_generator.py
+@@ -597,7 +597,9 @@ from .%s import *
+         memberVarType = memberVar.type
+         if memberVarType.startswith('constexpr '):
+             memberVarType = 'const' + memberVarType[9:]
+-            
++        if memberVar.isStatic:
++            memberVarType = 'static ' + memberVarType
++
+         stream.write('%s%s %s' % (indent, memberVarType, memberVar.name))
+         stream.write(self.annotate(memberVar))
+         if memberVar.getCode or memberVar.setCode:
+-- 
+2.54.0
+

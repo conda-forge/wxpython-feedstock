@@ -1,4 +1,4 @@
-{% set version = "4.3.2" %}
+{% set version = "4.4.0" %}
 
 package:
   name: wxpython
@@ -6,16 +6,18 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/w/wxPython/wxpython-{{ version }}.tar.gz
-  sha256: 5531baa9344488a15081a6b2eaeb67af047d12a814cf657c082360ccc37204fb
+  sha256: 0495b4b2cbcf575c3e623ad8953118521a8df7a4e277111055936a331b0a5983
   patches:
-    - patches/0002-allow-cross-compilation.patch
-    - patches/0003-Don-t-enable-debug-info-for-all-builds.patch
-    - patches/0004-enable-use-of-no_magic-and-install_wx-on-Windows.patch
-    - patches/0005-MacOS-no-builtin-3rdparty.patch
+    - patches/0001-allow-cross-compilation.patch
+    - patches/0002-enable-use-of-no_magic-and-use_syswx-on-windows.patch
+    - patches/0003-macos-no-builtin-3rdparty.patch
+    - patches/0004-remove-problematic-wslpath-calls.patch
+    - patches/0005-fix-building-with-doxygen-newer-than-1.9.1.patch
+    - patches/0006-make-sure-correct-interpreter-is-used-to-run-sip.patch
 
 
 build:
-  number: 2
+  number: 0
   missing_dso_whitelist:   # [osx]
     - /System/Library/Frameworks/QTKit.framework/Versions/A/QTKit  # [osx]
 
@@ -25,10 +27,14 @@ requirements:
     - cross-python_{{ target_platform }}  # [build_platform != target_platform]
     - cython                              # [build_platform != target_platform]
     - freetype                            # [build_platform != target_platform and linux]
+    - sip >=6.10, !=6.17.4, <7            # [build_platform != target_platform]
+    - cmake
+    - doxygen 1.9.1
     - gnuconfig                           # [unix]
+    - graphviz
     - make                                # [unix]
+    - ninja
     - pkgconf                             # [not win]
-    - sip                                 # [build_platform != target_platform]
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - {{ stdlib("c") }}
@@ -45,9 +51,9 @@ requirements:
     - libglx-devel        # [linux]
     - requests
     - setuptools
-    - sip
+    - sip >=6.10, !=6.17.4, <7
     - typing_extensions   # [py < 311]
-    - wxwidgets 3.3.4
+    - wxwidgets 3.4.0
     - xorg-xineramaproto  # [linux]
     - xorg-libxfixes      # [linux]
     - xorg-libxext        # [linux]
